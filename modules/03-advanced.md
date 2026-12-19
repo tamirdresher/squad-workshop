@@ -107,7 +107,7 @@ squad watch --execute --interval 5 `
   --log-file ./ralph.log
 ```
 
-> **Known limitation — specialists don't act like specialists in `--execute` mode** (upstream [issue #1081](https://github.com/bradygaster/squad/issues/1081), closed — routing behaviour is by design): When Ralph spawns a session for a `squad:bishop`-labeled issue, the spawned agent receives a **generic Ralph prompt**, not Bishop's actual charter. The `squad:{member}` label is used only as a routing filter — it is never injected into the spawn prompt as a role assignment. The spawned agent has no specialist knowledge of who it's supposed to be. For quality specialist work, use interactive `copilot --agent squad` sessions instead. `--execute` is most useful for small, well-defined tasks where specialist nuance doesn't matter much.
+> **Known limitation — specialists don't act like specialists in `--execute` mode** (upstream [issue #1081](https://github.com/bradygaster/squad/issues/1081), closed — routing behaviour is by design): When Ralph spawns a session for a `squad:backend`-labeled issue, the spawned agent receives a **generic Ralph prompt**, not the Backend member's actual charter. The `squad:{member}` label is used only as a routing filter — it is never injected into the spawn prompt as a role assignment. The spawned agent has no specialist knowledge of who it's supposed to be. For quality specialist work, use interactive `copilot --agent squad` sessions instead. `--execute` is most useful for small, well-defined tasks where specialist nuance doesn't matter much.
 
 What happens each round:
 
@@ -225,19 +225,19 @@ squad watch --execute `
 Ralph's labeling isn't magic — it's a simple, inspectable lifecycle you can follow on the Issues tab:
 
 1. **`squad`** — the untriaged inbox. Any issue with the bare `squad` label is "work the team should look at, but nobody owns yet."
-2. **Lead triage** — the Lead reads the issue, decides who should own it, applies a **`squad:{member}`** label (e.g. `squad:bishop`), and leaves a short triage comment explaining the routing.
+2. **Lead triage** — the Lead reads the issue, decides who should own it, applies a **`squad:{member}`** label (e.g. `squad:backend`), and leaves a short triage comment explaining the routing.
 3. **`squad:{member}`** — the named member picks it up in their next session. This is the label Ralph's `--execute` mode filters on.
-4. **Reassignment** — routing isn't permanent. A member who realizes an issue belongs elsewhere reassigns it by **removing their label and adding another member's** (`squad:bishop` → `squad:ripley`). No special command — it's just label surgery.
+4. **Reassignment** — routing isn't permanent. A member who realizes an issue belongs elsewhere reassigns it by **removing their label and adding another member's** (`squad:backend` → `squad:frontend`). No special command — it's just label surgery.
 
 ```powershell
 # See the whole board by owner:
 gh issue list --label "squad" --json number,title,labels
 
 # Manually route (what the Lead does during triage):
-gh issue edit 42 --add-label "squad:bishop"
+gh issue edit 42 --add-label "squad:backend"
 
 # Reassign later:
-gh issue edit 42 --remove-label "squad:bishop" --add-label "squad:ripley"
+gh issue edit 42 --remove-label "squad:backend" --add-label "squad:frontend"
 ```
 
 > **Why this matters for `--execute`:** remember the [#1081 caveat](https://github.com/bradygaster/squad/issues/1081) — the `squad:{member}` label is a **routing filter only**. It decides *which* issues Ralph picks up in a given run; it does **not** inject that member's charter into the spawned session. Routing and role-identity are two different things in `--execute` mode.
