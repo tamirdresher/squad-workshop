@@ -18,9 +18,11 @@
 | 1 | Launch the GitHub Copilot CLI with the Squad agent |
 | 2 | Cast a lean solo-dev team |
 | 3 | Make the team explore before writing code |
+| 5 | Record the SQLite decision, then create the issue and feature branch |
 | 4 | Build the first vertical slice |
-| 5 | Force an architectural decision (recorded in `decisions.md`) |
-| 6 | Use the reviewer on purpose |
+| 6 | Open a real PR, inspect tests/diff, and make a human review decision |
+
+**Order: 0 → 1 → 2 → 3 → 5 → 4 → 6.** Step numbers are retained for existing deck references; Step 5 now happens before any app code is generated.
 
 > New here? Keep the [cheat sheet](../docs/cheat-sheet.md) open in a second tab.
 
@@ -53,12 +55,12 @@ All lines should show `PASS`. Fix any that don't before proceeding.
 
 | Tool | Minimum version |
 |---|---|
-| Node.js | 22.5.0 |
+| Node.js | 22.12.0 |
 | .NET SDK | 10.0.0 |
 | Git | any recent |
 | GitHub CLI | 2.89.0 |
 | GitHub Copilot CLI | current |
-| Squad CLI | 1.1.0 |
+| Squad CLI | 2.0.0 |
 | PowerShell 7 | 7.x |
 
 ---
@@ -85,7 +87,7 @@ A personal reading list app built as a Squad workshop exercise.
 
 - .NET 10 minimal API backend
 - React + TypeScript frontend
-- SQLite or in-memory storage
+- SQLite storage that persists across backend restarts
 "@ | Set-Content README.md
 
 git add README.md
@@ -116,9 +118,16 @@ gh repo create reading-list-squad-lab --public --source . --push
 squad init
 ```
 
-**Expected output:** A list of created files under `.squad/` and `.github/` (including bundled skills under `.github/skills/` on current releases), ending with `Your team is ready. Run squad to start.`
+**Expected on Squad CLI 2.0.0:** a list of created files under `.squad/` and `.github/`, including bundled skills in **`.github/skills/`**, followed by:
 
-> **Note on Squad's "Run squad to start" line:** ignore it. The interactive `squad` shell is deprecated. Use `copilot --agent squad` as shown in Step 1 below.
+```text
+Squad initialized. Run copilot --agent squad and tell it what you're building.
+```
+
+- In an **interactive terminal**, init offers to add GitHub's **@copilot coding agent**. Choose **No / skip** for the core workshop; Module 4 Step 13 covers adding it deliberately, repository access and auto-assignment. This is separate from the local Copilot CLI you use throughout.
+- In a **non-interactive/scripted run**, the observed line is `Non-interactive mode — skipping @copilot setup. Add later with: squad copilot enable`. It exits successfully without waiting for input; use Module 4's verified `squad copilot --auto-assign` command later.
+- Four built-in agent folders are scaffolded immediately: **`fact-checker/`, `rai/`, `ralph/`, `scribe/`**. They are not evidence that the learner's Lead/Backend/Frontend/Tester cast is already configured. Step 2 creates that cast; Scribe is already a built-in.
+- The Squad state/memory MCP bridge is configured in the project's **`.mcp.json`**, not by adding `squad_state` to your personal `~/.copilot/mcp-config.json`.
 
 ### 0e. Commit the Squad scaffolding
 
@@ -130,11 +139,19 @@ git push
 
 ### 0f. Verify everything is healthy
 
+**Windows + npm installation:** set the JavaScript entry explicitly in this terminal before the health check. In the 2.0.0 smoke test, putting npm's shim first on PATH otherwise made the project MCP bridge fail to resolve `squad.CMD`. This is a process-local workaround, not a change to your personal MCP config.
+
 ```powershell
+if ($IsWindows) {
+    $env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+    if (-not (Test-Path $env:SQUAD_CLI)) { throw "Squad npm entry missing; install the pinned workshop package first." }
+}
 squad doctor
 ```
 
-**Expected:** `squad doctor` ends with **`0 failed`**. On v1.1.0+ the exact `passed` / `info` counts may differ from screenshots or older workshop runs because the CLI adds checks over time.
+Launch `copilot --agent squad` from **this same terminal**, so the MCP process inherits `SQUAD_CLI`. Repeat this setup if you open another terminal for Copilot or the coach. See the [Windows npm bridge workaround](../docs/troubleshooting.md#windows-npm-bridge-cannot-resolve-the-cli) if the check still fails.
+
+**Expected:** `squad doctor` reports **`0 failed`**. The clean local 2.0.0 smoke test reported `Summary: 13 passed, 0 failed, 0 warnings, 2 info`; exact counts may differ as checks evolve.
 
 What to look for:
 
@@ -302,6 +319,46 @@ You should see a structured decision entry with rationale and alternatives consi
 
 ---
 
+## Step 5: Record the SQLite decision before building
+
+**Do this before Step 4.** SQLite is part of the agreed stack, not a late storage swap. Ask the Lead:
+
+```text
+Lead, keep SQLite as agreed. Before writing app code, choose the simplest
+SQLite access approach for this workshop (for example EF Core or direct SQL).
+Record the choice, rationale, rejected alternative and restart-persistence
+test strategy in .squad/decisions.md. Do not switch to JSON or in-memory storage.
+Ask me to approve the decision before implementation.
+```
+
+Verify the decision and approve it:
+
+```powershell
+Get-Content .squad/decisions.md
+```
+
+### Create the real issue and feature branch
+
+From the lab repo in a separate terminal, **before implementation**:
+
+```powershell
+$issueUrl = gh issue create --title "Build the Reading List MVP" --body @"
+## Acceptance criteria
+- Add a book with title, author and an initial status of unread or read.
+- List the saved books in the API and React UI.
+- Store data in SQLite; books survive a backend restart.
+- Tests cover create/list, the status value and persistence.
+- Changing an existing book's status is stretch, not required for this MVP.
+"@
+if ($LASTEXITCODE -ne 0) { throw "Issue creation failed; fix access before continuing." }
+$issueNumber = ($issueUrl.Trim() -split '/')[-1]
+git switch -c "feat/$issueNumber-reading-list-mvp"
+```
+
+Keep this terminal open for Step 6, which reuses `$issueNumber`. Tell the Squad team the issue URL, active branch and approved acceptance criteria. **No GitHub access?** Work locally or pair with someone who has access; the real issue/PR milestone requires a remote and must not be reported as completed by a local-only pair.
+
+---
+
 ## Step 4: Build the first vertical slice
 
 Now give one bounded feature:
@@ -310,9 +367,11 @@ Now give one bounded feature:
 Build the first vertical slice:
 - Backend: .NET 10 minimal API endpoint to add a book (POST /api/books)
 - Backend: .NET 10 minimal API endpoint to list all books (GET /api/books)
+- Data: persist books in SQLite using the approved Step 5 decision; they must survive a backend restart
 - Frontend: React page that displays the book list
 - Frontend: Simple form to add a book (title, author, status: unread/read)
-- Tests: Unit tests for the API endpoints
+- Tests: cover create/list, initial status and SQLite persistence across a fresh backend instance
+Changing an existing book's status is stretch, not part of this slice.
 Keep it minimal but production-clean. Use the folder structure from the plan.
 ```
 
@@ -331,7 +390,7 @@ Get-ChildItem -Recurse -Name -Include *.cs,*.tsx,*.ts,*.json | Where-Object { $_
 
 You should see backend `.cs` files, frontend `.tsx`/`.ts` files, and test files.
 
-**Behavior check for PMs:** once the app runs, add a book, mark it read/unread, refresh the page, and confirm the result matches the acceptance criteria. You do not need to read code to do this review.
+**Minimum acceptance check:** add a book with title, author and an initial unread/read status; confirm it appears in the list. Stop and restart the backend, refresh the UI, and confirm the book and its status remain. Run the tests and compare them with the issue's criteria. A browser refresh alone is not a persistence test. **Changing an existing book's status is stretch** and needs an explicit update operation plus tests.
 
 **Try building and running:**
 
@@ -347,48 +406,30 @@ npm install
 npm run build
 ```
 
-> If paths differ from the above, check what the team actually created. The agents decide the exact structure.
+> If paths differ from the above, check what the team actually created. Ask for the exact backend/frontend **run commands**, test project paths and observed results; the build commands above do not start either server. Run them, perform the restart-persistence check, then return to the repo root before Step 6.
+
+### Stuck? Use the recovery checkpoint
+
+If you still have no runnable app at the **11:35** checkpoint, use the [Reading List MVP recovery app](../checkpoints/reading-list-mvp/README.md) or pair with a working environment. Follow its source-only copy-in instructions: preserve your `.git/`, `.squad/`, `.github/`, issue link and team memory. Stop your own existing servers first. Its Vite frontend requires Node **22.12+**, as listed in the workshop prerequisites.
+
+Run its build, **14-test** suite and backend/frontend, then prove add/list and persistence across a backend restart. Record the adopted direct-SQLite decision and state honestly that this is a recovered app. Continue with **Step 6's real PR and human review**, then Module 2 Step 7; adopting a checkpoint does not waive either milestone.
 
 ---
 
-## Step 5: Force an architectural decision
-
-Ask the Lead directly:
-
-```
-Lead, decide whether we should use SQLite with Entity Framework or a simple
-JSON file for storage in this workshop. Record the decision with rationale
-in decisions.md. Consider: this is a workshop app, we want minimal setup
-but realistic patterns.
-```
-
-**What to watch for:**
-- A deliberate decision, not just "use SQLite because it's popular"
-- The decision should appear in `.squad/decisions.md` with context and rationale
-- Other agents should be able to reference this decision in future work
-
-**Verify:**
-
-```powershell
-Get-Content .squad/decisions.md
-```
-
-Look for a new entry with a clear rationale section.
-
----
-
-## Step 6: Use the reviewer on purpose
+## Step 6: Open and review a real PR
 
 Now trigger the review cycle:
 
 ```
-Lead, review all changes so far as if this were a real PR. Be specific
-about what's good and what needs improvement.
+Lead, review this feature branch against the linked MVP issue and the
+approved SQLite decision. Inspect the actual diff and test results.
+Be specific about what is good, what is missing and what must change.
 
-Tester, look for edge cases we skipped — empty titles, duplicate books,
-invalid status values. Add tests for them.
+Tester, verify create/list, initial unread/read status and SQLite data
+surviving a fresh backend instance. Add missing acceptance tests.
+Do not invent extra requirements such as unique book titles.
 
-Scribe, capture any new skills or patterns we should preserve for future work.
+Scribe, capture any useful decisions or patterns from the review.
 ```
 
 > **Skills** are small reusable markdown modules under `.github/skills/` on current releases (older repos may still use `.copilot/skills/`). `squad init` ships a starter set; Module 2 Step 9.5 inspects them in depth.
@@ -397,6 +438,29 @@ Scribe, capture any new skills or patterns we should preserve for future work.
 - The Lead should give concrete review feedback (not just "looks good")
 - The Tester should find and write tests for edge cases you didn't think of
 - The Scribe should update skills in `.github/skills/` (or `.copilot/skills/` on older repos) or `.squad/identity/wisdom.md`
+
+### Publish the branch and open the PR
+
+Fix meaningful findings and rerun the affected tests first. In the **same lab terminal** as Step 5, from the repo root:
+
+```powershell
+git status --short
+git diff --check
+git diff
+# Inspect for accidental files/secrets before staging.
+git add -A
+git commit -m "feat: implement reading list MVP (#$issueNumber)"
+git push -u origin HEAD
+$validation = Read-Host "Enter the exact build/test commands and observed PASS/FAIL results"
+gh pr create --title "Reading List MVP" --body "Closes #$issueNumber`n`nValidation: $validation"
+gh pr diff
+gh pr checks
+gh pr view --web
+```
+
+If the terminal was restarted, restore `$issueNumber` from the issue URL before running these commands. If a PR template exists in **your lab repo**, preserve its sections and include the issue link and validation evidence in that format instead of the minimal body above.
+
+**Human review:** inspect the actual PR diff, tests/assertions, running behavior and restart-persistence evidence. `gh pr checks` may report no checks if CI is not configured; that is **not** a passing test result. Ask a peer to review, then the human owner decides **accept / request changes / defer**. Agents do not approve their own work on your behalf. **Merging is optional** and requires an explicit human decision.
 
 **Verify:**
 
@@ -443,7 +507,7 @@ That is why this is a workshop and not a demo. Demos flatter tools. Workshops em
 
 ## You can stop here
 
-If module 1 was useful, you have a working app, a working team, and enough exposure to decide whether Squad is worth keeping in your toolbelt.
+If module 1 was useful, you have a working app, a working team, and a real issue-linked PR with a human review decision. Keep an unmerged PR open if you like; no merge is required to complete the workshop.
 
 If you want to test whether the persistent memory actually compounds — i.e., whether the *second* feature goes faster than the first — continue to **[Module 2 — Intermediate](02-intermediate.md)**.
 

@@ -38,3 +38,7 @@ jobs:
               }
           }
           if ($failed) { exit 1 }
+
+      - name: Test prerequisite minimum version
+        shell: pwsh
+        run: ./scripts/Test-Prerequisites.ps1

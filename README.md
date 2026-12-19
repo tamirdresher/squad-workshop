@@ -6,7 +6,7 @@
 
 > Workshop: assemble your AI product-and-engineering squad with the **GitHub Copilot CLI**, then ship a full-stack app in a guided lab.
 
-> **Targets Squad CLI `1.1.0+` and the current GitHub Copilot CLI.** If `squad doctor` reports `0 failed`, you're fine even if the `passed` / `info` counts differ from the examples.
+> **Validated against Squad CLI `2.0.0` on 2026-12-19 and GitHub Copilot CLI `1.0.129-5`.** Install the pinned workshop version below; newer 2.0.x releases should also work, but were not smoke-tested. `squad doctor` should report `0 failed`; exact check counts can differ.
 
 **Squad + the GitHub Copilot CLI** gives your repo a resident team — Lead, Backend Engineer, Frontend Engineer, Tester, and Scribe — with persistent memory, specialist roles, and a routing layer that sends work to the right agent automatically.
 
@@ -18,13 +18,13 @@ This workshop is written for engineers **and PMs**. Engineers can inspect and ed
 
 Before the workshop, make sure your machine has:
 
-- [ ] **Node.js 22.5.0+** — required by Squad CLI for the built-in `node:sqlite` module. Download: https://nodejs.org/en/download. Install: Windows `winget install OpenJS.NodeJS.22`; macOS `brew install node@22`.
+- [ ] **Node.js 22.12.0+** — covers Squad's `node:sqlite` requirement and the recovery checkpoint's Vite frontend. Download: https://nodejs.org/en/download. Install: Windows `winget install OpenJS.NodeJS.22`; macOS `brew install node@22`.
 - [ ] **.NET SDK 10.0.0+** — used for the workshop backend. Install guide: https://learn.microsoft.com/dotnet/core/install/. Install: Windows `winget install Microsoft.DotNet.SDK.10`; macOS `brew install --cask dotnet-sdk`.
 - [ ] **Git** — required for cloning and source control. Download: https://git-scm.com/downloads. Install: Windows `winget install Git.Git`; macOS `brew install git`.
 - [ ] **GitHub CLI 2.89.0+** — required for repository and project access. Download: https://cli.github.com/. Install: Windows `winget install GitHub.cli`; macOS `brew install gh`.
 - [ ] **GitHub CLI auth with project scope** — run `gh auth login -s project`, then confirm with `gh auth status`.
 - [ ] **GitHub Copilot CLI** — required for the Squad agent sessions in this workshop. Install: `npm install -g @github/copilot`; then verify with `copilot --version`.
-- [ ] **Squad CLI 1.1.0+** — required for the resident squad workspace. Package metadata: https://registry.npmjs.org/@bradygaster/squad-cli/latest. Install or upgrade: `npm install -g @bradygaster/squad-cli`.
+- [ ] **Squad CLI 2.0.0+** — tested workshop baseline: **2.0.0**. Install or upgrade: `npm install -g @bradygaster/squad-cli@2.0.0`. Newer 2.0.x releases should also work. Verify the active binary with `squad --version`; an older WinGet/native install can shadow npm on PATH.
 - [ ] **PowerShell 7** — use `pwsh` for cross-platform scripts. Download: https://github.com/PowerShell/PowerShell/releases/latest. Install: Windows `winget install Microsoft.PowerShell`; macOS `brew install powershell`.
 
 Verify everything from the repo root before opening the modules:
@@ -82,6 +82,8 @@ The app is a vehicle. The point is to experience the team model, not to ship the
 
 > **Recommended PM path:** Module 0 + Module 1, then the artifact-review section of Module 2. Modules 3 and 4 are optional and best run as facilitator demos. See [docs/pm-track.md](docs/pm-track.md).
 
+> **AI NEXT, 20 December, 10:00–13:00:** use the timed [3-hour run-of-show](docs/facilitator-guide.md#ai-next-3-hour-run-of-show-1000-1300), not the sum of these full module budgets. The core is a working MVP and a real issue → branch → PR → human review; advanced topics are a prepared tour.
+
 ---
 
 ## Quick start
@@ -90,13 +92,13 @@ The app is a vehicle. The point is to experience the team model, not to ship the
 
 | Tool | Minimum version | Check command |
 |---|---|---|
-| Node.js | 22.5.0 | `node --version` |
+| Node.js | 22.12.0 | `node --version` |
 | .NET SDK | 10.0.0 | `dotnet --version` |
 | Git | any recent | `git --version` |
 | GitHub CLI | 2.89.0 | `gh version` |
 | GitHub CLI auth | logged in with `project` scope | `gh auth status` |
 | GitHub Copilot CLI | current | `copilot --version` |
-| Squad CLI | 1.1.0 | `squad --version` |
+| Squad CLI | 2.0.0 | `squad --version` |
 | PowerShell 7 | 7.x | `pwsh --version` |
 
 ### Verify everything in one pass
@@ -112,12 +114,14 @@ All lines should show `PASS`. Fix any that don't before opening Module 1.
 ### Start
 
 ```powershell
-git clone https://github.com/tamirdresher/squad-workshop.git
+git clone --branch tamirdresher-squad-course-refresh https://github.com/tamirdresher/squad-workshop.git
 cd squad-workshop
 ./prereqs.ps1
 ```
 
 Then open [modules/00-orientation.md](modules/00-orientation.md) and continue to [Module 1](modules/01-basic.md).
+
+The explicit branch selects the refreshed AI NEXT material while it is under review; an unqualified clone may still select older instructions from `main`.
 
 ---
 

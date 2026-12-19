@@ -13,9 +13,9 @@
 | Step | What you do |
 |---|---|
 | 7 | Add a second-wave feature |
-| 8 | Commit and push |
+| 8 | Update the real PR and repeat human review |
 | 9 | Look inside `.squad/` and judge the artifacts |
-| 9.5 | Install a skill and watch the team use it (optional) |
+| 9.5 | Inspect a bundled skill and watch the team use it (optional) |
 
 ---
 
@@ -39,6 +39,8 @@ copilot --agent squad
 
 Now build something slightly annoying:
 
+Keep the Module 1 feature branch and its PR open for this iteration. If that PR was already merged, **first create a new issue and feature branch** using Module 1 Step 5's pattern, with filtering acceptance criteria instead of the MVP criteria. Do not implement directly on the default branch.
+
 ```
 Add these features and update everything accordingly:
 1. Filter books by unread/read status (both API and UI)
@@ -57,24 +59,25 @@ If the team structure reduces re-explaining, you will feel the difference here. 
 
 ---
 
-## Step 8: Commit and push
+## Step 8: Update the real PR and repeat human review
 
-Ask the team to wrap up:
-
-```
-Commit all changes with a clear commit message summarizing what was built.
-Push to origin.
-```
-
-Or do it manually in a separate terminal:
+Run the generated project's actual build/test commands and record their results. Inspect the changes before publishing from the feature branch:
 
 ```powershell
+git status --short
+git diff --check
+git diff
 git add -A
-git commit -m "feat: reading list app with CRUD, filtering, validation, and tests"
-git push
+git commit -m "feat: add reading list filtering, validation, and regression tests"
+git push -u origin HEAD
+gh pr diff
+gh pr checks
+gh pr view --web
 ```
 
-> Both work. The interesting question is which one *feels* more correct to you. If you trust the team to commit on their own, that's information about how the workshop went.
+The existing open PR updates automatically. If you created a new issue/branch for Step 7, **open its PR first** using Module 1 Step 6's `gh pr create` sequence, including `Closes #<new-issue-number>` and exact validation results; then run the review commands above.
+
+Ask a peer to inspect the filter behavior, regression tests and diff against the issue. The **human owner** decides accept / request changes / defer; merging remains optional. No configured CI is not the same as passing tests.
 
 ---
 
@@ -184,15 +187,15 @@ Lead, do a focused review of the filter + validation changes from Step 7, follow
 
 **The honest test:** did the review visibly apply the protocol's checks (or get noticeably more rigorous), or did it review exactly as it would have anyway? If the skill changed nothing observable, it's decoration — note that. If it sharpened the output, you've found a real lever for real work.
 
-### 9.5d. (Optional) Pull in an external skill
+### 9.5d. (Optional) Inspect a second bundled skill
 
-The community publishes skills in the APM (`owner/repo`) format. You can add one with:
+No marketplace install is needed during this workshop. Read another skill already installed by Squad 2.0.0:
 
 ```powershell
-squad skill install <owner>/<repo>/<skill-name>
+Get-Content .github/skills/test-discipline/SKILL.md
 ```
 
-Tamir Dresher's [`squad-skills`](https://github.com/tamirdresher/squad-skills) marketplace is one source — note it's a community snapshot, not officially maintained, so vendor or fork it if you come to depend on it. In current workshop runs, bundled skills live under `.github/skills/`; if you install extras, verify the destination path the CLI prints and inspect that folder directly.
+Compare its testing guidance with the tests from Step 7. Ask the team to identify one missing regression test before changing code. External plugin/skill installation is homework: a marketplace's plugin layout is not automatically compatible with the CLI's APM skill installer. The previously suggested community source failed the 2.0.0 smoke test and is intentionally not an install step here.
 
 ---
 

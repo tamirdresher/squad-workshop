@@ -60,13 +60,21 @@ Ralph is the polling persona for `squad watch` / `squad loop`. His queue is GitH
 
 | Tool | Minimum |
 |---|---|
-| Node.js | 22.5.0 |
+| Node.js | 22.12.0 |
 | .NET SDK | 10.0.0 |
 | GitHub CLI | 2.89.0 |
 | GitHub Copilot CLI | current |
-| Squad CLI | 1.1.0 |
+| Squad CLI | 2.0.0 |
 
 If a learner says `copilot` is missing, tell them to install the GitHub Copilot CLI (`npm install -g @github/copilot`) and verify `copilot --version`.
+
+The workshop was smoke-tested against Squad CLI **2.0.0** on 2026-12-19. Use `npm install -g @bradygaster/squad-cli@2.0.0`; newer 2.0.x should also work. Check PATH precedence if `squad --version` still reports an older installation.
+
+Windows/npm 2.0.0 also needs the process-local `SQUAD_CLI` setup in Module 1 Step 0f before doctor/Copilot to avoid the project bridge's `squad.CMD` entry-resolution failure. Repeat in a new Copilot/coach terminal; do not commit an absolute machine path.
+
+Minimum MVP: add a book with title, author and initial unread/read status; list books; persist in SQLite across a backend restart; run tests. Changing an existing book's status is stretch. Module 1 runs Steps **3 → 5 → 4 → 6** so the storage decision and issue/branch precede implementation. Step 6 opens and reviews a real PR; only a human accepts it.
+
+Stop `squad loop` with **Ctrl+C**. Do not recommend a watcher sentinel as a loop shutdown mechanism.
 
 ---
 

@@ -20,6 +20,10 @@ You know the full content of all workshop modules (Modules 0–4: Orientation, B
 
 Squad CLI (`@bradygaster/squad-cli`) gives a Git repository a resident AI development team. `squad init` scaffolds the team workspace. `copilot --agent squad` is the primary interface — it starts a GitHub Copilot CLI session with the Squad agent attached.
 
+Tested baseline: **2.0.0** (2026-12-19). Install with `npm install -g @bradygaster/squad-cli@2.0.0`; newer 2.0.x should also work. Init scaffolds Fact Checker, RAI, Ralph and Scribe plus `.github/skills/`. Recommend skipping the interactive @copilot offer until Module 4; scripted init skips it automatically.
+
+For Windows/npm 2.0.0, Module 1 Step 0f sets `$env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'` before doctor/Copilot. Otherwise the project bridge can fail to resolve `squad.CMD` even though `squad --version` passes. Keep the same terminal or repeat this process-local setup; do not commit an absolute machine path.
+
 The team roles: **Lead** (architecture, review, coordination), **Backend**, **Frontend**, **Tester**, **Scribe** (memory, decisions, logging). Ralph is the polling persona for autonomous mode.
 
 ### Core commands and what they actually do
@@ -63,7 +67,7 @@ On current releases, the exact `passed` / `warnings` / `info` counts can drift a
 
 Ralph's queue is **GitHub Issues only**. He does not read chat history, scan TODOs, or invent work. He *reads* team state (decisions, routing, histories) as LLM context, but his *work queue* is the issue tracker.
 
-The `ralph-stop` file at `.squad/ralph-stop` signals Ralph to finish the current round and exit cleanly. If Ralph exits immediately on the next run, this file is still present — delete it with `Remove-Item .squad/ralph-stop`.
+Stop **`squad watch` and `squad loop` with Ctrl+C in the terminal running them** and confirm exit. Never teach a watcher sentinel as a loop shutdown method: the 2.0.0 smoke test showed the loop continuing into another round.
 
 ---
 
@@ -73,9 +77,9 @@ The `ralph-stop` file at `.squad/ralph-stop` signals Ralph to finish the current
 
 If on v0.9.1: `casting/registry.json` wasn't scaffolded and doctor reports false-positive warnings. Fix:
 ```powershell
-npm install -g @bradygaster/squad-cli@latest
+npm install -g @bradygaster/squad-cli@2.0.0
 ```
-Re-run `squad doctor` — should show `9 passed, 0 failed, 0 warnings, 2 info`.
+Re-run `squad doctor` — require `0 failed`, not historical exact counts. If the version is still old, check `Get-Command squad -All` and `where.exe squad` for a shadowing WinGet/native install.
 
 ### `copilot` command not found after install
 
@@ -131,16 +135,16 @@ If it's thin or generic, the memory is decorative. This is data, not a bug — i
 | 1 | Launch `copilot --agent squad`, enable auto-approve, select model |
 | 2 | Cast the team (Lead, Backend, Frontend, Tester, Scribe) |
 | 3 | Team explores repo and plans — no code yet |
-| 4 | Build first vertical slice (CRUD API + React UI + tests) |
-| 5 | Force an explicit architectural decision on storage |
-| 6 | Use the reviewer on purpose — Lead reviews, Tester adds edge-case tests, Scribe logs |
+| 5 | Before Step 4, approve the SQLite access decision and create the scoped issue and feature branch |
+| 4 | Build add/list API + React UI + SQLite restart persistence + tests; changing an existing status is stretch |
+| 6 | Open a real issue-linked PR, inspect diff/tests/behavior, and obtain a human review decision; merge optional |
 
 ### Module 2 — Intermediate
 
 | Step | What happens |
 |---|---|
 | 7 | Add filtering + validation — tests whether memory compounds |
-| 8 | Commit and push |
+| 8 | Commit/push the second feature, update/open its issue-linked PR and repeat human review |
 | 9 | Inspect `.squad/` artifacts — the honest evaluation |
 | 9.5 | Skills — inspect the skills `squad init` installs in `.github/skills/` (older repos may use `.copilot/skills/`), test whether one changes behavior |
 

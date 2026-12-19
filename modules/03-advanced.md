@@ -80,11 +80,11 @@ squad watch --interval 1
 When you've seen what you needed:
 
 ```powershell
-# In another terminal — clean shutdown:
-New-Item -Path .squad/ralph-stop -ItemType File
+# In the terminal running squad watch:
+# Press Ctrl+C to stop.
 ```
 
-Ralph finishes the current round and exits. Delete `ralph-stop` afterward so the next run isn't immediately blocked.
+Use **Ctrl+C** in the watch terminal, as documented by `squad watch --help` in 2.0.0. Keep the terminal attached so the owner can stop it.
 
 ### 10d. Run Ralph with execution (fully autonomous)
 
@@ -94,7 +94,7 @@ Now the real thing — Ralph will spawn a Copilot session to actually work on is
 
 - Confirm `gh auth status` is green.
 - Confirm `main` is protected on GitHub (Settings → Branches → require review). Ralph will push branches and open PRs; branch protection is your last safety net.
-- Plan to walk away. Watch mode is meant to run while you're doing something else; sitting and staring at it defeats the point.
+- Keep the workshop demonstration attended, with a named owner ready to stop it. Do not start a class-wide unattended paid watcher.
 - Cap the cost with flags that are actually in `squad watch --help`: `--max-concurrent 1`, `--timeout 20`, and `--two-pass` if you want lighter issue scanning.
 
 **Run it:**
@@ -129,14 +129,14 @@ Shows PID, uptime, the `gh` auth account (with drift detection), poll interval, 
 ### 10f. Stop Ralph cleanly
 
 ```powershell
-New-Item -Path .squad/ralph-stop -ItemType File
+# In the terminal running squad watch, press Ctrl+C.
 ```
 
-He finishes the current round and exits. `Ctrl+C` also works but may leave scratch directories around.
+Confirm the process exits, then inspect any partial work and active agent sessions. Stopping is not a rollback; do not assume partially written files or commits were undone.
 
-### 10g. Practical Teams / email bridge patterns (verified in v0.11 docs + help)
+### 10g. Practical Teams / email bridge patterns (2.0.0 help-checked)
 
-The upstream v0.11 docs and `squad watch --help` both verify two opt-in bridge capabilities:
+`squad watch --help` in 2.0.0 lists two opt-in bridge capabilities. Their live integrations were not exercised in the local smoke test:
 
 - `--monitor-teams` — scan Teams for actionable messages each round
 - `--monitor-email` — scan email for actionable items each round
@@ -175,7 +175,7 @@ squad watch --execute --board --two-pass `
 
 ### 10h. The full `squad watch --execute` capability tour
 
-Everything above used a handful of flags. Here is the complete, verified capability surface from `squad watch --help` (v0.11) so you know what the tool can actually do. **Every capability below is opt-in** — Ralph does nothing surprising unless you turn it on (via the flag, or a matching key in `.squad/config.json`). Any capability can be turned back off with `--no-<capability>`.
+Everything above used a handful of flags. These capabilities are listed by `squad watch --help` in **2.0.0**; help availability is not proof that a configured integration ran successfully. **Every capability below is opt-in**, via its flag or a matching key in `.squad/config.json`. Any capability can be turned back off with `--no-<capability>`.
 
 **Core execution flags:**
 
@@ -347,11 +347,9 @@ Hourly tick, each round capped at 15 minutes. If the round needs more than 15 mi
 
 ### 11e. Stop a loop
 
-Same as triage:
+Press **Ctrl+C in the terminal running `squad loop`** and confirm that the process exits before leaving the machine.
 
-```powershell
-New-Item -Path .squad/ralph-stop -ItemType File
-```
+**Do not use a watcher stop file to stop a loop.** In the 2.0.0 smoke test, a configured loop ran another round after the watcher sentinel was created. Keep loops foreground/attended and use the explicit keyboard stop; never leave an unverified paid loop running.
 
 ---
 

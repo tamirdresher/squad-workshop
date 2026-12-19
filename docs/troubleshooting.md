@@ -46,6 +46,54 @@ If `where.exe` finds it but `Get-Command` doesn't, your `$env:PATH` in the curre
 
 ---
 
+### An older Squad shadows the npm install on PATH
+
+**Symptom:** after installing 2.0.0, `squad --version` still reports an older release.
+
+**Cause:** multiple installations can coexist. A WinGet link, native executable or old wrapper may resolve before npm's shim. The smoke-test machine resolved an older WinGet version even though npm listed a different installation.
+
+**Inspect before changing anything (Windows/PowerShell):**
+
+```powershell
+Get-Command squad -All | Select-Object Name, Source
+where.exe squad
+npm prefix -g
+npm ls -g @bradygaster/squad-cli --depth=0
+winget list --id bradygaster.Squad --exact
+```
+
+Install the workshop version with npm, then test that exact installation rather than whichever `squad` currently wins:
+
+```powershell
+npm install -g @bradygaster/squad-cli@2.0.0
+$npmPrefix = (npm prefix -g).Trim()
+& (Join-Path $npmPrefix 'squad.cmd') --version   # Expected: 2.0.0
+$env:PATH = "$npmPrefix;$env:PATH"              # Current terminal only
+Get-Command squad
+squad --version                              # Expected: 2.0.0
+```
+
+For future terminals, put the intended npm prefix ahead of the older Squad wrapper in your Windows PATH, then reopen PowerShell and verify again. Do not remove the whole WinGet links directory: other tools may depend on it. If you prefer the native distribution, update the exact `bradygaster.Squad` WinGet package and verify its version separately.
+
+---
+
+### Windows npm bridge cannot resolve the CLI
+
+**Symptom on 2.0.0:** `squad doctor` reports `squad_state bridge — unreachable` and `Cannot resolve the JavaScript entry for ...\squad.CMD; set SQUAD_CLI to cli-entry.js`. The version check can pass while this fails.
+
+**Observed trigger:** npm's Squad shim resolves first on Windows PATH. Set its JavaScript entry explicitly, without editing the generated launcher or committing a machine-specific path:
+
+```powershell
+$env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+Test-Path $env:SQUAD_CLI   # Must be True; otherwise install the pinned npm package.
+squad doctor             # Expected: 0 failed
+copilot --agent squad
+```
+
+Run these commands in the **same terminal**, so Copilot's project MCP process inherits the variable. Repeat the setup in any new Copilot/coach terminal. The variable is process-local; do not put its absolute value in `.mcp.json` or a tracked file. This workaround was executed with npm 2.0.0 first on PATH and restored the doctor result to `13 passed, 0 failed, 0 warnings, 2 info`.
+
+---
+
 ### `squad doctor` reports warnings on version 0.9.1
 
 **Symptom (v0.9.1 only):**
@@ -60,10 +108,10 @@ If `where.exe` finds it but `Get-Command` doesn't, your `$env:PATH` in the curre
 **Fix:**
 
 ```powershell
-npm install -g @bradygaster/squad-cli@latest
+npm install -g @bradygaster/squad-cli@2.0.0
 ```
 
-Re-run `squad doctor` — you should see `9 passed, 0 failed, 0 warnings, 2 info`.
+Re-run `squad doctor` — require **`0 failed`**. The clean local 2.0.0 smoke test showed `13 passed, 0 failed, 0 warnings, 2 info`; historical exact counts are not the contract.
 
 ---
 
@@ -89,19 +137,11 @@ Should show `✓ Logged in to github.com account <your-username>`.
 
 ## Module 3 — Ralph
 
-### `ralph-stop` file blocks the next Ralph run
+### Stop watch and loop explicitly
 
-**Symptom:** `squad watch` or `squad loop` exits immediately on the next run with a message about a stop file.
+Press **Ctrl+C in the terminal running `squad watch` or `squad loop`**, then confirm the process has exited. Watch's 2.0.0 help documents Ctrl+C; loop's shutdown handler also handles the interrupt.
 
-**Cause:** You stopped Ralph cleanly last time by creating `.squad/ralph-stop`, and the file wasn't deleted.
-
-**Fix:**
-
-```powershell
-Remove-Item .squad/ralph-stop -ErrorAction SilentlyContinue
-```
-
-Then re-run your `squad watch` or `squad loop` command.
+Do not treat a watcher sentinel as a loop stop: the 2.0.0 smoke test created one between rounds and the configured loop still executed the next round. Keep paid loops attended; if uncertain, stop rather than leave one running.
 
 ---
 
@@ -154,7 +194,7 @@ If these are thin or generic, the team's memory is decorative. That's valuable i
 
 ## Known Squad bugs and workarounds
 
-These are historical upstream reports that workshop participants may recognize. Numbered links below retain their original repository URLs so their issue identities remain accurate; they do not establish current 1.1.0+ behavior. Check [github/squad issues](https://github.com/github/squad/issues) for current status.
+These are historical upstream reports that workshop participants may recognize. Numbered links below retain their original repository URLs so their issue identities remain accurate; they do not establish current 2.0.0 behavior. Check [github/squad issues](https://github.com/github/squad/issues) for current status.
 
 ---
 

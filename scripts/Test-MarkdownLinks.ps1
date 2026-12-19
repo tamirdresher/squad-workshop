@@ -14,7 +14,8 @@ param(
         'docs/budget-and-models.md',
         'docs/pm-track.md',
         'docs/facilitator-guide.md',
-        'modules'
+        'modules',
+        'checkpoints/reading-list-mvp/README.md'
     )
 )
 

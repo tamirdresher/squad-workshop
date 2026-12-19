@@ -47,10 +47,14 @@ Lead, explain the architecture decision in plain English: what did we choose, wh
 ## How to review without reading code
 
 1. Run the app using the commands the team gives you.
-2. Add a book.
-3. Mark it read/unread.
-4. Refresh the page and verify the data persists.
+2. Add a book with a title, author and an initial status of unread or read.
+3. Confirm that book and its status appear in the list.
+4. Stop and restart the backend, then refresh the page and verify the book and status persist in SQLite. A page refresh alone is not enough.
 5. Compare behavior to the acceptance criteria.
 6. Read `.squad/decisions.md` and ask: would this help a future teammate understand why we built it this way?
+
+**Minimum:** add, list, SQLite persistence across restart, and tests. **Stretch:** change an existing book's status after creation; agree the update operation and its tests before asking agents to build it.
+
+Approve the SQLite decision in Module 1 **Step 5 before Step 4**. Step 5 also creates the issue and feature branch; Step 6 opens a real PR. Review the diff, tests and running behavior against that issue before making a human acceptance decision. A merge is optional.
 
 If the team writes code but you feel lost, stop it and ask for a product-language recap before continuing.

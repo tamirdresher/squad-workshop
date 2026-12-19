@@ -1,6 +1,6 @@
 # Module 4 — Advanced Comms: @copilot, Presets, Cross-Squad & Sub-Squads
 
-> Extend the team beyond one machine and one repo: hand work to GitHub's @copilot, reuse rosters with presets, delegate across squads, and scale with sub-squads. All optional, all real v0.11 capabilities.
+> Extend the team beyond one machine and one repo: hand work to GitHub's @copilot, reuse rosters with presets, delegate across squads, and scale with sub-squads. All optional; local CLI paths smoke-tested on 2.0.0, remote/paid execution requires prepared access.
 
 ← Back to [Workshop Index](../README.md) · [← Module 3 (Advanced)](03-advanced.md)
 
@@ -22,7 +22,7 @@
 ## Prerequisites
 
 - You completed [Module 3](03-advanced.md), or at least [Module 1](01-basic.md), and have a working `reading-list-squad-lab/` repo with a populated `.squad/` directory.
-- A GitHub repo with `gh auth status` healthy — steps 13 and 14b both create GitHub issues.
+- A GitHub repo with `gh auth status` healthy for cloud work. Step 13 and the **optional live delegation** in 14b create GitHub issues; 14b's default local exercise does not.
 - For step 13 (@copilot): permission to add a repo secret, plus a classic PAT if you want auto-assignment.
 
 ---
@@ -72,7 +72,7 @@ Watch the **Pull requests** tab. When @copilot opens a PR, review it exactly lik
 
 ## Step 14: Presets, cross-squad delegation, and sub-squads
 
-This is the biggest public v0.11 jump beyond "Ralph can watch issues." Three things are now worth teaching explicitly:
+Beyond "Ralph can watch issues," three capabilities are worth distinguishing:
 
 1. **Presets** — reusable team rosters you can apply to new projects
 2. **Cross-squad discovery + delegation** — create work in another squad's repo with `discover` / `delegate`
@@ -135,19 +135,66 @@ Re-run `squad upstream sync` whenever the source of truth changes — that's the
 
 ### 14b. Cross-squad communication — issue-based, not magical
 
-First, register the peer squads you want to reach so `discover` can find them:
+**Return to `reading-list-squad-lab/` first.** A plain `squad init` does **not** create a peer manifest, and the sibling peer does not exist until you create it. Use a fresh sibling path; if `platform-squad/` already exists, choose another name and adjust the examples rather than overwriting someone else's manifest.
+
+Create a **local-only peer fixture**. This exact manifest was used successfully in the 2.0.0 registry smoke test; the deliberately invalid GitHub repository prevents it being mistaken for a live target:
+
+```powershell
+$labRoot = (Get-Location).Path
+New-Item -ItemType Directory -Path ..\platform-squad
+Set-Location ..\platform-squad
+git init
+squad init
+@'
+{
+  "name": "platform-squad",
+  "capabilities": ["monitoring"],
+  "accepts": ["prs"],
+  "contact": {
+    "repo": "smoke-test-invalid/platform-squad",
+    "labels": ["squad"]
+  }
+}
+'@ | Set-Content -Encoding utf8 .squad\manifest.json
+Set-Location $labRoot
+```
+
+Skip init's @copilot offer as in Module 1. Now register, list and discover the peer:
 
 ```powershell
 squad registry add platform-squad ..\platform-squad
 squad registry list
+squad discover
 ```
 
-Then discover and delegate:
+**Expected:** discovery lists `platform-squad`, capability `monitoring`, and `Accepts: prs`.
+
+### Check the delegation contract without creating an issue
+
+The fixture accepts **PRs only**, but `squad delegate` creates **issues**. Run this intentional negative check:
 
 ```powershell
+squad delegate platform-squad "Add monitoring dashboard for the auth service"
+```
+
+**Expected rejection (exit 1):** `Squad "platform-squad" does not accept issues. Accepts: prs`. This proves the guard, **not** successful remote delegation. Do not change only the name or assume "discoverable" means "accepts my work."
+
+### Optional facilitator-only live delegation
+
+Only with authorization to create a real issue in an **existing disposable peer repository**, update the contact and contract:
+
+```powershell
+$manifestPath = '..\platform-squad\.squad\manifest.json'
+$manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+$manifest.accepts = @('issues')
+$manifest.contact.repo = Read-Host "Existing authorized peer GitHub repo (owner/repo)"
+$manifest.contact.labels = @()   # No labels required for this live demo.
+$manifest | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $manifestPath
 squad discover
 squad delegate platform-squad "Add monitoring dashboard for the auth service"
 ```
+
+Inspect the printed target before running the final command. It creates an issue in `contact.repo`; review that issue and agree its owner and acceptance criteria with the receiving team. A successful cloud work result was **not** part of the local smoke test.
 
 If the peer is no longer part of the exercise, remove it cleanly:
 
@@ -167,7 +214,7 @@ This is the clean workshop story for **upstream communication**: register and di
 
 ### 14c. Sub-squads — scale across machines, or branches
 
-v0.11 ships a real `squad subsquads` command for **multi-Codespace scaling** — running one squad across several machines or Codespaces:
+`squad subsquads` supports **multi-Codespace scaling** — running one squad across several machines or Codespaces:
 
 ```powershell
 squad subsquads list
@@ -184,9 +231,11 @@ squad subsquads activate <name>
 For **local** parallelism on a single machine, pair sub-squads with a git **worktree** strategy — one checkout per branch, each able to carry its own squad state:
 
 ```powershell
-git worktree add ..\reading-list-feature-a feature-a
-git worktree add ..\reading-list-feature-b feature-b
+git worktree add -b feature-a ..\reading-list-feature-a
+git worktree add -b feature-b ..\reading-list-feature-b
 ```
+
+`-b` creates these new branches. Omit it only when the named branch already exists and is not checked out elsewhere.
 
 Two verified worktree patterns:
 

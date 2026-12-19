@@ -25,6 +25,7 @@ Small fixes — typos, broken links, wrong expected output — are welcome as di
 Before opening a PR:
 - Run `./scripts/Verify-Prerequisites.ps1` on the step you're fixing (even if it's prose) to confirm the surrounding context is still accurate.
 - Confirm all markdown links in the file you edited still resolve.
+- Run `pwsh ./scripts/Test-MarkdownLinks.ps1` and `pwsh ./scripts/Test-Prerequisites.ps1`. The latter tests the Squad and Node version gates in isolated child processes with mocked tools; it does not install software or access GitHub.
 
 ---
 

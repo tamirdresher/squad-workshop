@@ -48,10 +48,9 @@ $nodeOk = $false
 if ($nodeRaw -match 'v(\d+)\.(\d+)\.(\d+)') {
     $major = [int]$Matches[1]
     $minor = [int]$Matches[2]
-    $patch = [int]$Matches[3]
-    $nodeOk = ($major -gt 22) -or ($major -eq 22 -and $minor -gt 5) -or ($major -eq 22 -and $minor -eq 5 -and $patch -ge 0)
+    $nodeOk = ($major -gt 22) -or ($major -eq 22 -and $minor -ge 12)
 }
-$r = Test-Result 'Node.js' $nodeOk $nodeRaw '22.5.0+' `
+$r = Test-Result 'Node.js' $nodeOk $nodeRaw '22.12.0+' `
     (Get-Fix 'Node.js' 'winget install OpenJS.NodeJS.22 --accept-source-agreements --accept-package-agreements')
 if ($r.Ok) { $pass++ } else { $fail++ }
 
@@ -99,10 +98,9 @@ $squadRaw = (squad --version 2>&1) -join ' '
 $squadOk = $false
 if ($squadRaw -match '(\d+)\.(\d+)\.(\d+)') {
     $major = [int]$Matches[1]
-    $minor = [int]$Matches[2]
-    $squadOk = ($major -gt 1) -or ($major -eq 1 -and $minor -ge 1)
+    $squadOk = $major -ge 2
 }
-$r = Test-Result 'Squad CLI' $squadOk $squadRaw '1.1.0+' 'npm install -g @bradygaster/squad-cli'
+$r = Test-Result 'Squad CLI' $squadOk $squadRaw '2.0.0+' 'npm install -g @bradygaster/squad-cli@2.0.0'
 if ($r.Ok) { $pass++ } else { $fail++ }
 
 if ($onWindows) {

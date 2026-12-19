@@ -8,6 +8,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Validated against Squad CLI 2.0.0 on 2026-12-19
+
+- Pinned workshop installation to `@bradygaster/squad-cli@2.0.0`, raised the verifier minimum, and documented PATH shadowing by older native/WinGet installations. Newer 2.0.x should also work; they were not smoke-tested.
+- Corrected init output, @copilot offer/scripted skip, built-in Fact Checker/RAI/Ralph/Scribe, `.github/skills/` and the project MCP configuration.
+- Documented and executed the Windows/npm 2.0.0 `SQUAD_CLI` bridge workaround: with npm first on PATH, doctor initially failed to resolve `squad.CMD`; the explicit JavaScript entry restored `13 passed, 0 failed`.
+- Replaced the failing external-skill exercise with inspection of the bundled testing skill.
+- Corrected loop shutdown to Ctrl+C across module, coach, troubleshooting and quick-reference guidance.
+- Added a verified local peer manifest/registry exercise, explicit PR-only versus issue-accepting delegation contracts, and `git worktree add -b` for new branches.
+- Aligned MVP acceptance to add/list, initial status, SQLite restart persistence and tests; moved the storage decision before generation while retaining step numbers. Changing an existing status is stretch.
+- Added a real issue → feature branch → PR → diff/tests → human review lifecycle and the AI NEXT 10:00–13:00 run-of-show with break, hard checkpoints, recovery handoff and cuts/stretch work.
+- Validation covers local CLI commands and scripts, not a paid generated-app run or remote issue/PR creation.
+- Integrated the source-only Reading List MVP recovery checkpoint (.NET 10 + SQLite, 14 API tests, React/TypeScript), with copy-in guidance preserving the learner's Squad state, explicit generated-output ignores and a documented 11:35 recovery path.
+- Raised the workshop Node minimum to 22.12.0 to cover the checkpoint's Vite requirement, beyond Squad's own lower `node:sqlite` minimum; added focused prerequisite-gate regression tests and checkpoint link checking.
+
 ### Added
 
 - Companion browser slide deck at `presentations/squad-workshop.html`, following Orientation and Modules 1–4.

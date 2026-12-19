@@ -1,6 +1,6 @@
 # Squad — Quick Reference Cheat Sheet
 
-> Compact prompt patterns and CLI commands from this workshop. Commands verified for the Squad CLI v0.11 workshop track.
+> Compact prompt patterns and CLI commands for the Squad CLI **2.0.0** workshop baseline. Local commands were smoke-tested on 2026-12-19; paid/remote execution still needs facilitator preparation.
 
 ← Back to [Workshop Index](../README.md)
 
@@ -15,7 +15,7 @@
 | Plan before coding | "Before building anything, explore the repo, propose a folder structure, capture one architecture decision, and explain the implementation plan. No code yet." |
 | Build a feature | "Build the first vertical slice: backend X, frontend Y, tests Z. Keep it minimal but production-clean." |
 | Force a decision | "Lead, decide whether we should use A or B. Record the decision with rationale in `decisions.md`." |
-| Run a code review | "Lead, review all changes as if this were a real PR. Be specific about what's good and what needs improvement." |
+| Run a code review | "Lead, inspect this feature branch/PR against its linked issue, approved SQLite decision, actual diff and test results. Identify specific gaps." |
 | Product recap | "Summarize what changed as user-facing behavior, not implementation details. Tell me how to verify it manually." |
 | Get unstuck | Ask the coach: `copilot --agent squad-coach` after `./scripts/Install-WorkshopAgents.ps1`. |
 
@@ -24,6 +24,7 @@
 | Command | What it does |
 |---|---|
 | `copilot --agent squad` | Start an interactive Copilot session with the Squad agent — the primary interface. |
+| `/squad` | In a Copilot session, open the bundled Squad command-catalog skill; this is not the terminal entrypoint. |
 | `/allow-all` | Type inside Copilot to approve workshop tool calls. |
 | `copilot --agent squad -- --yolo` | Start with tool auto-approval; use only when you understand the blast radius. |
 | `copilot --agent squad-coach` | Launch the workshop coach after installing it into the lab repo. |
@@ -72,7 +73,9 @@
 | `squad economy on` / `squad economy off` | Toggle cheaper auto-selected models vs standard quality-first selection. |
 | `squad nap --dry-run` / `squad nap` | Preview and run context hygiene when `.squad/` state gets noisy. |
 
-> Stop Ralph cleanly: `New-Item -Path .squad/ralph-stop -ItemType File`; delete that file before the next run.
+> Stop **`squad watch` and `squad loop` with Ctrl+C in their running terminal**. Keep the terminal attended and confirm exit. A watcher sentinel is not a loop shutdown mechanism.
+
+> **Windows/npm 2.0.0:** apply Module 1 **0f**'s process-local `SQUAD_CLI` setup before doctor and Copilot. Keep using that terminal; repeat in a new coach/Copilot terminal.
 
 ## Files you should know
 
@@ -83,7 +86,6 @@
 | `.squad/decisions/inbox/` | Draft decisions before Scribe merges them; empty is expected. |
 | `.squad/agents/{name}/history.md` | Per-agent working memory. |
 | `./loop.md` | Prompt `squad loop` runs each cycle — repo root, not `.squad/`. |
-| `.squad/ralph-stop` | Sentinel file that stops Ralph after the current round. |
 | `ralph.log` | Ralph's run log when you pass `--log-file ./ralph.log`. |
 | `~/.squad/machine-capabilities.json` | Per-machine capability manifest; Ralph skips `needs:*` issues this box can't run. Project override: `.squad/machine-capabilities.json`. |
 | `.squad/config.json` | State backend + external team-root pointer (created by `init --mode remote`). |
