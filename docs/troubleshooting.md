@@ -81,16 +81,22 @@ For future terminals, put the intended npm prefix ahead of the older Squad wrapp
 
 **Symptom on 2.0.0:** `squad doctor` reports `squad_state bridge — unreachable` and `Cannot resolve the JavaScript entry for ...\squad.CMD; set SQUAD_CLI to cli-entry.js`. The version check can pass while this fails.
 
-**Observed trigger:** npm's Squad shim resolves first on Windows PATH. Set its JavaScript entry explicitly, without editing the generated launcher or committing a machine-specific path:
+**Observed trigger:** npm's Squad shim resolves first on Windows PATH. Run the one-time pre-class user-level setup, also updating the current process, without editing the generated launcher:
 
 ```powershell
-$env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
-Test-Path $env:SQUAD_CLI   # Must be True; otherwise install the pinned npm package.
-squad doctor             # Expected: 0 failed
-copilot --agent squad
+if ($IsWindows) {
+    $cli = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+    if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) {
+        throw "Install Squad CLI 2.0.0 first."
+    }
+    [Environment]::SetEnvironmentVariable('SQUAD_CLI', $cli, 'User')
+    $env:SQUAD_CLI = $cli
+}
 ```
 
-Run these commands in the **same terminal**, so Copilot's project MCP process inherits the variable. Repeat the setup in any new Copilot/coach terminal. The variable is process-local; do not put its absolute value in `.mcp.json` or a tracked file. This workaround was executed with npm 2.0.0 first on PATH and restored the doctor result to `13 passed, 0 failed, 0 warnings, 2 info`.
+Fully restart terminal/IDE/Copilot hosts before class; a new tab in an old host may inherit stale environment. After lab initialization, require `squad doctor` to report `0 failed` before launching Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
+
+The explicit JavaScript entry was executed with npm 2.0.0 first on PATH and restored the doctor result to `13 passed, 0 failed, 0 warnings, 2 info`. The user-level assignment makes it available to fully restarted hosts; it does not rewrite `.mcp.json`.
 
 ---
 
@@ -142,6 +148,10 @@ Should show `✓ Logged in to github.com account <your-username>`.
 Press **Ctrl+C in the terminal running `squad watch` or `squad loop`**, then confirm the process has exited. Watch's 2.0.0 help documents Ctrl+C; loop's shutdown handler also handles the interrupt.
 
 Do not treat a watcher sentinel as a loop stop: the 2.0.0 smoke test created one between rounds and the configured loop still executed the next round. Keep paid loops attended; if uncertain, stop rather than leave one running.
+
+`squad loop` has no interactive chat. In 2.0.0 it reads `loop.md` at startup. To change instructions, press Ctrl+C, confirm exit, edit the file, then restart. Editing the running loop's file does not update subsequent rounds.
+
+Loop rounds are serial in 2.0.0. `--max-concurrent` is a watch flag, not a supported loop control.
 
 ---
 

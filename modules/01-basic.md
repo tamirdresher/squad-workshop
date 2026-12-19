@@ -139,17 +139,34 @@ git push
 
 ### 0f. Verify everything is healthy
 
-**Windows + npm installation:** set the JavaScript entry explicitly in this terminal before the health check. In the 2.0.0 smoke test, putting npm's shim first on PATH otherwise made the project MCP bridge fail to resolve `squad.CMD`. This is a process-local workaround, not a change to your personal MCP config.
+**Windows + npm installation:** verify the one-time [pre-class setup](../docs/prerequisites.md) was inherited by this host. In the 2.0.0 smoke test, putting npm's shim first on PATH otherwise made the project MCP bridge fail to resolve `squad.CMD`. Step 0f verifies the environment and lab health; it is not a per-terminal setup step.
 
 ```powershell
-if ($IsWindows) {
-    $env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
-    if (-not (Test-Path $env:SQUAD_CLI)) { throw "Squad npm entry missing; install the pinned workshop package first." }
+if ($IsWindows -and (
+    [string]::IsNullOrWhiteSpace($env:SQUAD_CLI) -or
+    -not (Test-Path -LiteralPath $env:SQUAD_CLI -PathType Leaf)
+)) {
+    throw "Complete the Windows/npm prerequisite setup, fully restart the host, then retry Step 0f."
 }
 squad doctor
 ```
 
-Launch `copilot --agent squad` from **this same terminal**, so the MCP process inherits `SQUAD_CLI`. Repeat this setup if you open another terminal for Copilot or the coach. See the [Windows npm bridge workaround](../docs/troubleshooting.md#windows-npm-bridge-cannot-resolve-the-cli) if the check still fails.
+If the Windows check fails because setup was missed or npm's installation path changed, run this prerequisite block:
+
+```powershell
+if ($IsWindows) {
+    $cli = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+    if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) {
+        throw "Install Squad CLI 2.0.0 first."
+    }
+    [Environment]::SetEnvironmentVariable('SQUAD_CLI', $cli, 'User')
+    $env:SQUAD_CLI = $cli
+}
+```
+
+Fully restart terminal/IDE/Copilot hosts before class; a new tab in an old host may inherit stale environment. After lab initialization, require `squad doctor` to report `0 failed` before launching Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
+
+Rerun Step 0f's verification after restarting. See the [Windows npm bridge workaround](../docs/troubleshooting.md#windows-npm-bridge-cannot-resolve-the-cli) if the check still fails.
 
 **Expected:** `squad doctor` reports **`0 failed`**. The clean local 2.0.0 smoke test reported `Summary: 13 passed, 0 failed, 0 warnings, 2 info`; exact counts may differ as checks evolve.
 

@@ -22,7 +22,7 @@ Squad CLI (`@bradygaster/squad-cli`) gives a Git repository a resident AI develo
 
 Tested baseline: **2.0.0** (2026-12-19). Install with `npm install -g @bradygaster/squad-cli@2.0.0`; newer 2.0.x should also work. Init scaffolds Fact Checker, RAI, Ralph and Scribe plus `.github/skills/`. Recommend skipping the interactive @copilot offer until Module 4; scripted init skips it automatically.
 
-For Windows/npm 2.0.0, Module 1 Step 0f sets `$env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'` before doctor/Copilot. Otherwise the project bridge can fail to resolve `squad.CMD` even though `squad --version` passes. Keep the same terminal or repeat this process-local setup; do not commit an absolute machine path.
+For Windows/npm 2.0.0, complete the prerequisites' one-time pre-class user-level `SQUAD_CLI` setup, which also sets the current process. Otherwise the project bridge can fail to resolve `squad.CMD` even though `squad --version` passes. Fully restart terminal/IDE/Copilot hosts; a new tab in an old host may inherit stale environment. Module 1 Step 0f verifies the inherited path and requires doctor `0 failed` before Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
 
 The team roles: **Lead** (architecture, review, coordination), **Backend**, **Frontend**, **Tester**, **Scribe** (memory, decisions, logging). Ralph is the polling persona for autonomous mode.
 
@@ -33,7 +33,7 @@ The team roles: **Lead** (architecture, review, coordination), **Backend**, **Fr
 | `squad init` | Scaffolds `.squad/`, `.github/agents/squad.agent.md`, and team configuration |
 | `squad doctor` | Health-checks `.squad/` structure, Node.js version, `node:sqlite` availability |
 | `squad watch` | Polls GitHub Issues; with `--execute` spawns Copilot sessions to work on them (alias: `squad triage`) |
-| `squad loop` | Reads `./loop.md` (repo root) and runs that instruction on a schedule |
+| `squad loop` | Reads `./loop.md` once at startup (repo root) and runs that instruction serially on a schedule |
 | `copilot --agent squad` | The primary workshop interface — use this for all interactive work |
 
 ### Decisions flow — the most common confusion point
@@ -68,6 +68,10 @@ On current releases, the exact `passed` / `warnings` / `info` counts can drift a
 Ralph's queue is **GitHub Issues only**. He does not read chat history, scan TODOs, or invent work. He *reads* team state (decisions, routing, histories) as LLM context, but his *work queue* is the issue tracker.
 
 Stop **`squad watch` and `squad loop` with Ctrl+C in the terminal running them** and confirm exit. Never teach a watcher sentinel as a loop shutdown method: the 2.0.0 smoke test showed the loop continuing into another round.
+
+`squad loop` has no interactive chat. In 2.0.0 it reads `loop.md` at startup. To change instructions, press Ctrl+C, confirm exit, edit the file, then restart. Editing the running loop's file does not update subsequent rounds.
+
+Loop rounds are serial in 2.0.0. `--max-concurrent` is a watch flag, not a supported loop control.
 
 ---
 

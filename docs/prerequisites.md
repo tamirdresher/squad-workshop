@@ -128,15 +128,22 @@ Validated on **2026-12-19**. Newer **2.0.x** releases should also work, but use 
 
 If the reported version is older after installation, see [older Squad on PATH](troubleshooting.md#an-older-squad-shadows-the-npm-install-on-path). Check `Get-Command squad -All` and `where.exe squad` before reinstalling.
 
-**Windows/npm 2.0.0:** before `squad doctor` or launching Copilot in a lab terminal, set the exact JavaScript entry for the project MCP launcher:
+**Windows/npm 2.0.0 — one-time pre-class setup:** persist the JavaScript entry for the project MCP launcher at user level and also set it in the current process:
 
 ```powershell
 if ($IsWindows) {
-    $env:SQUAD_CLI = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+    $cli = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+    if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) {
+        throw "Install Squad CLI 2.0.0 first."
+    }
+    [Environment]::SetEnvironmentVariable('SQUAD_CLI', $cli, 'User')
+    $env:SQUAD_CLI = $cli
 }
 ```
 
-Keep using that terminal; repeat in new Copilot/coach terminals. This process-local workaround changed the smoke-test doctor result from `12 passed, 1 failed` to `13 passed, 0 failed`. Details: [Windows npm bridge](troubleshooting.md#windows-npm-bridge-cannot-resolve-the-cli).
+Fully restart terminal/IDE/Copilot hosts before class; a new tab in an old host may inherit stale environment. After lab initialization, require `squad doctor` to report `0 failed` before launching Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
+
+The explicit entry changed the smoke-test doctor result from `12 passed, 1 failed` to `13 passed, 0 failed`. Details: [Windows npm bridge](troubleshooting.md#windows-npm-bridge-cannot-resolve-the-cli).
 
 ### 8. PowerShell 7 + Windows execution policy
 

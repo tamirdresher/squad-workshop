@@ -295,7 +295,7 @@ This is what lets you point **several machines at the same repo** and have each 
 
 `squad loop` is a different beast: instead of polling issues, it reads a single prompt file (`./loop.md`) and runs that instruction every N minutes. Useful for **standing housekeeping jobs** — docs hygiene, dependency updates, lint sweeps — that you want done on a schedule, no issue tracker required.
 
-> **Important:** `squad loop` is fire-and-forget — there is no chat. The terminal shows status logs only; you cannot type at it. To change Ralph's instructions, edit `./loop.md`. He re-reads it at the start of every cycle, so edits take effect on the next round automatically.
+> **Important:** `squad loop` has no interactive chat. In 2.0.0 it reads `loop.md` at startup. To change instructions, press Ctrl+C, confirm exit, edit the file, then restart. Editing the running loop's file does not update subsequent rounds.
 
 ### 11a. Generate the boilerplate
 
@@ -313,21 +313,23 @@ Open `./loop.md` and replace the placeholder with something specific:
 ---
 configured: true
 ---
-# Loop: Test coverage hygiene
+# Loop: API tests and frontend build hygiene
 
 Every cycle:
 
-1. Run the test suite (`dotnet test` and `npm test`) and capture failures.
-2. If any test is failing, open an issue titled "test: <test name> failing" with the failure output. Do not attempt to fix it.
-3. If all tests pass and any source file under `backend/` lacks a corresponding test file, draft tests and open a PR titled "test: cover <file>".
-4. Do nothing else. Do not refactor. Do not touch unrelated files.
+1. From the repository root, run `dotnet test ReadingList.slnx` and `npm --prefix frontend run build`. Capture failures. The frontend build is compilation validation, not a UI test suite.
+2. For each failure, search existing open issues for the same command and failure signature. Reuse an existing issue; create one only when none exists.
+3. If both commands pass, report success and make no changes.
+4. Do not fix code, add dependencies, or open implementation PRs.
 ```
+
+For generated layouts, substitute the actual verified commands.
 
 > **Set `configured: true` in the frontmatter.** The shipped `loop.md` template defaults to `configured: false`. While it stays `false`, `squad loop` runs **onboarding mode** — it walks you through setup and **ignores the loop instruction you wrote**. Flip the frontmatter to `configured: true` (as shown above) so the CLI actually runs your instruction each cycle.
 
 Two rules of thumb the hard way:
 
-- **Idempotent.** "Open an issue if X is missing" is good. "Improve the codebase" is a credit-card incident.
+- **Idempotent.** Search for and reuse an existing issue for the same failure before creating one. "Improve the codebase" is a credit-card incident.
 - **Narrow.** A loop that's allowed to do five things will eventually find a sixth.
 
 ### 11c. Run it on a sane schedule
@@ -342,8 +344,8 @@ Hourly tick, each round capped at 15 minutes. If the round needs more than 15 mi
 
 - `--interval N` — minimum gap between round *starts*, not a hard kill. If a round overruns, the next tick is skipped and Ralph waits.
 - `--timeout N` — hard ceiling per spawned agent execution (default 30 min). When this elapses the agent process is killed; partial work that was already committed stays committed; nothing else is rolled back.
-- `--max-concurrent N` (default 1) — how many rounds can overlap. With the default, rounds are strictly serial.
-- **No checkpoint/resume across timeouts.** If a round dies mid-task, the next round starts fresh from `loop.md`. That's why idempotent prompts matter.
+- Loop rounds are serial in 2.0.0. `--max-concurrent` is a watch flag, not a supported loop control.
+- **No checkpoint/resume across timeouts.** If a round dies mid-task, the next round starts a fresh agent execution using the instruction captured at startup. That's why idempotent prompts matter.
 
 ### 11e. Stop a loop
 

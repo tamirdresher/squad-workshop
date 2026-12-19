@@ -10,6 +10,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Validated against Squad CLI 2.0.0 on 2026-12-19
 
+- Addressed review findings: loop instructions are read once at startup and rounds are serial (`--max-concurrent` is watch-only); restart after editing `loop.md`. The bounded checkpoint-compatible example runs API tests/frontend compilation, reuses matching failure issues, and never opens implementation PRs.
+- Documented the mandatory receiving-repository `squad:cross-squad` label and authorized one-time provisioning; empty `contact.labels` means no additional contact labels.
+- Made Windows/npm `SQUAD_CLI` a one-time pre-class user-level setup plus current-process assignment. Fully restart terminal/IDE/Copilot hosts (new tabs can inherit stale environment); Step 0f verifies the inherited path and doctor `0 failed`. Update/remove the variable when the installation changes; never commit its absolute value. macOS/Linux do not need the Windows-shim workaround.
 - Pinned workshop installation to `@bradygaster/squad-cli@2.0.0`, raised the verifier minimum, and documented PATH shadowing by older native/WinGet installations. Newer 2.0.x should also work; they were not smoke-tested.
 - Corrected init output, @copilot offer/scripted skip, built-in Fact Checker/RAI/Ralph/Scribe, `.github/skills/` and the project MCP configuration.
 - Documented and executed the Windows/npm 2.0.0 `SQUAD_CLI` bridge workaround: with npm first on PATH, doctor initially failed to resolve `squad.CMD`; the explicit JavaScript entry restored `13 passed, 0 failed`.

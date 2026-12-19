@@ -12,7 +12,7 @@ Open the [companion slide deck](../presentations/squad-workshop.html) in a brows
 - GitHub CLI authenticated: `gh auth login -s project`; verify with `gh auth status`.
 - Node.js **22.12+** (including the checkpoint's Vite requirement), .NET SDK 10+, Squad CLI **2.0.0** (`npm install -g @bradygaster/squad-cli@2.0.0`). Newer 2.0.x should also work; 2.0.0 was smoke-tested on 2026-12-19 with Copilot CLI 1.0.129-5.
 - Confirm `squad --version` actually resolves to 2.0.0; use `Get-Command squad -All` / `where.exe squad` if an old WinGet/native install shadows npm.
-- On Windows/npm 2.0.0, use Module 1 **0f** to set `SQUAD_CLI` from `npm root -g` before doctor/Copilot. A version-only check can pass while the MCP bridge fails; the process-local workaround must be repeated in new Copilot/coach terminals.
+- On Windows/npm 2.0.0, complete the prerequisites' **one-time pre-class user-level `SQUAD_CLI` setup**, which also sets the current process. Fully restart terminal/IDE/Copilot hosts; a new tab in an old host may inherit stale environment. Module 1 **0f** verifies the inherited path and requires doctor **`0 failed`** before Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
 - One known-good facilitator machine with every tool installed.
 - Backup `reading-list-squad-lab` repo or branch for demo continuity.
 - Repo creation plan: personal/private, org-created, or facilitator-created.

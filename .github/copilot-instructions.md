@@ -70,11 +70,13 @@ If a learner says `copilot` is missing, tell them to install the GitHub Copilot 
 
 The workshop was smoke-tested against Squad CLI **2.0.0** on 2026-12-19. Use `npm install -g @bradygaster/squad-cli@2.0.0`; newer 2.0.x should also work. Check PATH precedence if `squad --version` still reports an older installation.
 
-Windows/npm 2.0.0 also needs the process-local `SQUAD_CLI` setup in Module 1 Step 0f before doctor/Copilot to avoid the project bridge's `squad.CMD` entry-resolution failure. Repeat in a new Copilot/coach terminal; do not commit an absolute machine path.
+Windows/npm 2.0.0 needs the prerequisites' one-time pre-class user-level `SQUAD_CLI` setup, which also sets the current process, to avoid the project bridge's `squad.CMD` entry-resolution failure. Fully restart terminal/IDE/Copilot hosts; a new tab in an old host may inherit stale environment. Module 1 Step 0f verifies the inherited path and requires doctor `0 failed` before Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
 
 Minimum MVP: add a book with title, author and initial unread/read status; list books; persist in SQLite across a backend restart; run tests. Changing an existing book's status is stretch. Module 1 runs Steps **3 → 5 → 4 → 6** so the storage decision and issue/branch precede implementation. Step 6 opens and reviews a real PR; only a human accepts it.
 
 Stop `squad loop` with **Ctrl+C**. Do not recommend a watcher sentinel as a loop shutdown mechanism.
+
+`squad loop` reads `loop.md` once at startup, not before each round. Stop, confirm exit, edit and restart to change instructions. Loop rounds are serial in 2.0.0; `--max-concurrent` belongs to watch, not loop.
 
 ---
 

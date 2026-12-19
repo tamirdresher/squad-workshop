@@ -75,7 +75,9 @@
 
 > Stop **`squad watch` and `squad loop` with Ctrl+C in their running terminal**. Keep the terminal attended and confirm exit. A watcher sentinel is not a loop shutdown mechanism.
 
-> **Windows/npm 2.0.0:** apply Module 1 **0f**'s process-local `SQUAD_CLI` setup before doctor and Copilot. Keep using that terminal; repeat in a new coach/Copilot terminal.
+> `squad loop` has no interactive chat. In 2.0.0 it reads `loop.md` at startup. To change instructions, press Ctrl+C, confirm exit, edit the file, then restart. Editing the running loop's file does not update subsequent rounds. Loop rounds are serial in 2.0.0. `--max-concurrent` is a watch flag, not a supported loop control.
+
+> **Windows/npm 2.0.0:** complete the prerequisites' one-time pre-class user-level `SQUAD_CLI` setup, which also sets the current process. Fully restart terminal/IDE/Copilot hosts; a new tab in an old host may inherit stale environment. Module 1 **0f** verifies the inherited path and requires doctor `0 failed` before Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
 
 ## Files you should know
 
@@ -85,7 +87,7 @@
 | `.squad/decisions.md` | Merged architectural decisions. |
 | `.squad/decisions/inbox/` | Draft decisions before Scribe merges them; empty is expected. |
 | `.squad/agents/{name}/history.md` | Per-agent working memory. |
-| `./loop.md` | Prompt `squad loop` runs each cycle — repo root, not `.squad/`. |
+| `./loop.md` | Prompt read once at `squad loop` startup — repo root, not `.squad/`. Stop, edit and restart to update it. |
 | `ralph.log` | Ralph's run log when you pass `--log-file ./ralph.log`. |
 | `~/.squad/machine-capabilities.json` | Per-machine capability manifest; Ralph skips `needs:*` issues this box can't run. Project override: `.squad/machine-capabilities.json`. |
 | `.squad/config.json` | State backend + external team-root pointer (created by `init --mode remote`). |

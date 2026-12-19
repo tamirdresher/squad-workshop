@@ -188,9 +188,24 @@ $manifestPath = '..\platform-squad\.squad\manifest.json'
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
 $manifest.accepts = @('issues')
 $manifest.contact.repo = Read-Host "Existing authorized peer GitHub repo (owner/repo)"
-$manifest.contact.labels = @()   # No labels required for this live demo.
+$manifest.contact.labels = @() # No additional contact labels.
 $manifest | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $manifestPath
 squad discover
+```
+
+The receiving repository must already contain `squad:cross-squad`. Its authorized owner/facilitator creates it once:
+
+```powershell
+gh label create "squad:cross-squad" `
+    --repo $manifest.contact.repo `
+    --color "5319E7" `
+    --description "Cross-squad work requests" `
+    --force
+```
+
+SDK 2.0.0 always adds `squad:cross-squad`; an empty `contact.labels` array removes only additional contact labels. Once the authorized owner has provisioned the label:
+
+```powershell
 squad delegate platform-squad "Add monitoring dashboard for the auth service"
 ```
 
