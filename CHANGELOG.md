@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Validation covers local CLI commands and scripts, not a paid generated-app run or remote issue/PR creation.
 - Integrated the source-only Reading List MVP recovery checkpoint (.NET 10 + SQLite, 14 API tests, React/TypeScript), with copy-in guidance preserving the learner's Squad state, explicit generated-output ignores and a documented 11:35 recovery path.
 - Raised the workshop Node minimum to 22.12.0 to cover the checkpoint's Vite requirement, beyond Squad's own lower `node:sqlite` minimum; added focused prerequisite-gate regression tests and checkpoint link checking.
+- Corrected Module 1 Step 2: Squad 2.0.0 names members by role by default; themed universes are opt-in.
 
 ### Added
 

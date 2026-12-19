@@ -255,7 +255,7 @@ Set up the team now.
 ```
 
 **What to watch for:**
-- Squad should propose team members, each with a name from a thematic cast
+- Squad should propose team members with descriptive role names: Lead, Backend, Frontend, Tester and Scribe. Squad 2.0.0 uses role names by default and uses a fictional universe only if you ask for one. Keep role names for this workshop, because later prompts address members by role.
 - Each member gets a role (Lead, Backend, Frontend, Tester, Scribe)
 - You will be asked to confirm — type **yes**
 
