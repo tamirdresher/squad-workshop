@@ -12,6 +12,15 @@ desktop.ini
 # Workshop lab repo (created during Module 1 — not part of this repo)
 reading-list-squad-lab/
 
+# Recovery checkpoints ship source and lockfiles, never build or runtime output.
+checkpoints/**/bin/
+checkpoints/**/obj/
+checkpoints/**/node_modules/
+checkpoints/**/dist/
+checkpoints/**/data/
+checkpoints/**/*.db
+checkpoints/**/*.db-*
+
 # Squad runtime artifacts (Ralph) — these typically live in the lab repo
 # (already excluded above) but are listed here as a pattern for downstream users
 .squad/ralph-stop

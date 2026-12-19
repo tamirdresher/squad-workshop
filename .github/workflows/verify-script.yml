@@ -39,14 +39,6 @@ jobs:
           }
           if ($failed) { exit 1 }
 
-      - name: PSScriptAnalyzer
+      - name: Test prerequisite minimum version
         shell: pwsh
-        run: |
-          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
-          $results = Invoke-ScriptAnalyzer -Path scripts -Recurse `
-                       -Settings scripts/PSScriptAnalyzerSettings.psd1
-          if ($results) {
-              $results | Format-Table -AutoSize
-              exit 1
-          }
-          Write-Host "PSScriptAnalyzer OK" -ForegroundColor Green
+        run: ./scripts/Test-Prerequisites.ps1

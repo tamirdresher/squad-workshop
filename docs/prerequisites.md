@@ -1,67 +1,57 @@
 # Prerequisites
 
-> **Windows only:** This workshop uses `winget` for installation. macOS and Linux users will need to substitute equivalent package manager commands.
->
-> Run `.\scripts\Verify-Prerequisites.ps1` from the repo root to check all tools in one pass.
+> **Runs on PowerShell 7 (cross-platform).** Run `pwsh ./scripts/Verify-Prerequisites.ps1` from the repo root to check all tools in one pass.
 
-This page is the authoritative prerequisites reference for the Squad Workshop. All modules link here. If you're starting fresh, read this before opening any module.
+This page is the authoritative prerequisites reference for the Squad Workshop. All modules link here.
 
 ---
 
 ## Summary
 
-| Tool | Minimum version | Check command | Install |
-|---|---|---|---|
-| Node.js | 22.5.0 | `node --version` | `winget install OpenJS.NodeJS.22` |
-| .NET SDK | 10.0.0 | `dotnet --version` | `winget install Microsoft.DotNet.SDK.10` |
-| Git | any recent | `git --version` | `winget install Git.Git` |
-| GitHub CLI | 2.89.0 | `gh version` | `winget install GitHub.cli` |
-| GitHub CLI auth | logged in | `gh auth status` | `gh auth login` |
-| GitHub Copilot CLI | 1.0.24 | `copilot --version` | `winget install GitHub.Copilot` |
-| Squad CLI | 0.9.4 | `squad --version` | `npm install -g @bradygaster/squad-cli` |
-| PowerShell exec policy | RemoteSigned | `Get-ExecutionPolicy -Scope CurrentUser` | `Set-ExecutionPolicy ...` |
+| Tool | Minimum version | Check command | Download / install link | Install |
+|---|---|---|---|---|
+| Node.js | 22.12.0 | `node --version` | [nodejs.org/en/download](https://nodejs.org/en/download) | Windows: `winget install OpenJS.NodeJS.22`; macOS: `brew install node@22` |
+| .NET SDK | 10.0.0 | `dotnet --version` | [learn.microsoft.com/dotnet/core/install](https://learn.microsoft.com/dotnet/core/install/) | Windows: `winget install Microsoft.DotNet.SDK.10`; macOS: `brew install --cask dotnet-sdk` |
+| Git | any recent | `git --version` | [git-scm.com/downloads](https://git-scm.com/downloads) | Windows: `winget install Git.Git`; macOS: `brew install git` |
+| GitHub CLI | 2.89.0 | `gh version` | [cli.github.com](https://cli.github.com/) | Windows: `winget install GitHub.cli`; macOS: `brew install gh` |
+| GitHub CLI auth | logged in with `project` scope | `gh auth status` | [GitHub CLI auth docs](https://cli.github.com/manual/gh_auth_login) | `gh auth login -s project` |
+| GitHub Copilot CLI | current | `copilot --version` | [npm registry package metadata](https://registry.npmjs.org/@github/copilot/latest) | `npm install -g @github/copilot` |
+| Squad CLI | 2.0.0 | `squad --version` | [npm registry package metadata](https://registry.npmjs.org/@bradygaster/squad-cli/2.0.0) | `npm install -g @bradygaster/squad-cli@2.0.0` |
+| PowerShell 7 | 7.x | `pwsh --version` | [PowerShell latest release](https://github.com/PowerShell/PowerShell/releases/latest) | Windows: `winget install Microsoft.PowerShell`; macOS: `brew install powershell` |
+
+The GitHub Copilot CLI provides the Copilot integration used by this workshop. Install it from the public npm registry (`npm install -g @github/copilot`).
+
+> **Install Node.js first** — use **22.12.0+** for this workshop, including the recovery checkpoint's Vite frontend. Squad's own `node:sqlite` health check has a lower 22.5.0 minimum; passing that check alone does not satisfy the frontend requirement.
 
 ---
 
 ## Detailed install instructions
 
-### 1. Node.js 22.5.0 or later
-
-Squad requires Node.js 22.5.0+ for the built-in `node:sqlite` module.
+### 1. Node.js 22.12.0 or later
 
 ```powershell
-node --version
+node --version       # Expected: v22.12.0 or later
 ```
 
-**Expected:** `v22.x.x` (22.5.0 or later)
+Download: https://nodejs.org/en/download
 
-**If not installed or too old:**
+- **Windows:** `winget install OpenJS.NodeJS.22 --accept-source-agreements --accept-package-agreements`
+- **macOS:** `brew install node@22` or use `nvm install 22`
+- **Linux (Debian/Ubuntu):** `curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs`
 
-```powershell
-winget install OpenJS.NodeJS.22 --accept-source-agreements --accept-package-agreements
-```
-
-> After installing, **restart your terminal** so the new `node` is on your PATH.
-
----
+Restart your terminal after installing so the new `node` is on PATH.
 
 ### 2. .NET 10 LTS or later
 
-.NET 10 is a Long-Term Support (LTS) release supported through November 2028.
-
 ```powershell
-dotnet --version
+dotnet --version     # Expected: 10.x.x
 ```
 
-**Expected:** `10.x.x` or later (e.g. `10.0.102`)
+Install guide: https://learn.microsoft.com/dotnet/core/install/
 
-**If not installed:**
-
-```powershell
-winget install Microsoft.DotNet.SDK.10 --accept-source-agreements --accept-package-agreements
-```
-
----
+- **Windows:** `winget install Microsoft.DotNet.SDK.10 --accept-source-agreements --accept-package-agreements`
+- **macOS:** `brew install --cask dotnet-sdk` or use Microsoft's `dotnet-install.sh --channel 10.0`
+- **Linux (Debian/Ubuntu):** use the Microsoft or distro feed for `dotnet-sdk-10.0`, or `dotnet-install.sh --channel 10.0`
 
 ### 3. Git
 
@@ -69,15 +59,11 @@ winget install Microsoft.DotNet.SDK.10 --accept-source-agreements --accept-packa
 git --version
 ```
 
-**Expected:** Any recent version (e.g. `git version 2.x`)
+Download: https://git-scm.com/downloads
 
-**If not installed:**
-
-```powershell
-winget install Git.Git --accept-source-agreements --accept-package-agreements
-```
-
----
+- **Windows:** `winget install Git.Git --accept-source-agreements --accept-package-agreements`
+- **macOS:** `brew install git`
+- **Linux:** `sudo apt-get update && sudo apt-get install -y git`
 
 ### 4. GitHub CLI (`gh`) — 2.89.0 or later
 
@@ -85,19 +71,11 @@ winget install Git.Git --accept-source-agreements --accept-package-agreements
 gh version
 ```
 
-**Expected:** `2.89.0` or later
+Download: https://cli.github.com/
 
-**If not installed or outdated:**
-
-```powershell
-# Install
-winget install GitHub.cli --accept-source-agreements --accept-package-agreements
-
-# Or upgrade
-winget upgrade GitHub.cli --accept-source-agreements --accept-package-agreements
-```
-
----
+- **Windows:** `winget install GitHub.cli`
+- **macOS:** `brew install gh`
+- **Linux:** use the official GitHub CLI package instructions at `cli.github.com`.
 
 ### 5. GitHub CLI authentication
 
@@ -105,74 +83,81 @@ winget upgrade GitHub.cli --accept-source-agreements --accept-package-agreements
 gh auth status
 ```
 
-**Expected:** `✓ Logged in to github.com account <your-username>`
-
-**If not authenticated:**
+If not authenticated:
 
 ```powershell
-gh auth login
+gh auth login -s project
+gh auth status
 ```
 
-Follow the browser-based flow. Select `GitHub.com`, `HTTPS`, and authenticate.
+Select `GitHub.com` → `HTTPS` → authenticate via browser. Verify the displayed account is the intended account and has access to the lab repo or organization.
 
----
-
-### 6. GitHub Copilot CLI (standalone) — 1.0.24 or later
-
-This is the primary interface for the workshop — **not** VS Code Chat.
+### 6. GitHub Copilot CLI
 
 ```powershell
 copilot --version
+copilot --help
 ```
 
-**Expected:** `GitHub Copilot CLI 1.0.24` or later
+Package metadata: https://registry.npmjs.org/@github/copilot/latest
 
-**If not installed:**
+All OSes, after Node.js is installed:
 
 ```powershell
-winget install GitHub.Copilot --accept-source-agreements --accept-package-agreements
+npm install -g @github/copilot
 ```
 
-> This also installs PowerShell 7+ as a dependency if you don't have it.
-> After installing, **restart your terminal** to pick up the new `copilot` command.
+After installing, restart the terminal and rerun `copilot --version`.
 
----
-
-### 7. Squad CLI — 0.9.4 or later
+### 7. Squad CLI — tested baseline 2.0.0
 
 ```powershell
 squad --version
 ```
 
-**Expected:** `0.9.4` or later
+Package metadata: https://registry.npmjs.org/@bradygaster/squad-cli/latest
 
-**If not installed:**
-
-```powershell
-npm install -g @bradygaster/squad-cli
-```
-
-**If outdated:**
+All OSes, after Node.js is installed:
 
 ```powershell
-npm install -g @bradygaster/squad-cli@latest
+npm install -g @bradygaster/squad-cli@2.0.0
+squad --version   # Expected: 2.0.0
 ```
 
-> Earlier versions (0.9.1 and below) had two rough edges in `squad doctor` — a missing `casting/registry.json` and noisy false-positive warnings. Both are fixed in 0.9.4, so just upgrade and move on.
+Validated on **2026-12-19**. Newer **2.0.x** releases should also work, but use the pinned version for the workshop. The verifier enforces a minimum of 2.0.0; passing it is not evidence that every future major release was tested.
 
----
+If the reported version is older after installation, see [older Squad on PATH](troubleshooting.md#an-older-squad-shadows-the-npm-install-on-path). Check `Get-Command squad -All` and `where.exe squad` before reinstalling.
 
-### 8. PowerShell execution policy (Windows only)
-
-If you see `UnauthorizedAccess` errors when running `squad`, fix the execution policy:
+**Windows/npm 2.0.0 — one-time pre-class setup:** persist the JavaScript entry for the project MCP launcher at user level and also set it in the current process:
 
 ```powershell
-Get-ExecutionPolicy -Scope CurrentUser
+if ($IsWindows) {
+    $cli = Join-Path (npm root -g).Trim() '@bradygaster\squad-cli\dist\cli-entry.js'
+    if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) {
+        throw "Install Squad CLI 2.0.0 first."
+    }
+    [Environment]::SetEnvironmentVariable('SQUAD_CLI', $cli, 'User')
+    $env:SQUAD_CLI = $cli
+}
 ```
 
-**Expected:** `RemoteSigned` or `Unrestricted`
+Fully restart terminal/IDE/Copilot hosts before class; a new tab in an old host may inherit stale environment. After lab initialization, require `squad doctor` to report `0 failed` before launching Copilot. Repeat setup if npm's installation path changes; remove/update the variable when abandoning this installation. Never commit the absolute path. macOS/Linux do not need this Windows-shim workaround.
 
-**If it shows `Restricted` or `AllSigned`:**
+The explicit entry changed the smoke-test doctor result from `12 passed, 1 failed` to `13 passed, 0 failed`. Details: [Windows npm bridge](troubleshooting.md#windows-npm-bridge-cannot-resolve-the-cli).
+
+### 8. PowerShell 7 + Windows execution policy
+
+```powershell
+pwsh --version
+```
+
+Download: https://github.com/PowerShell/PowerShell/releases/latest
+
+- **Windows:** `winget install Microsoft.PowerShell`
+- **macOS:** `brew install powershell`
+- **Linux:** install the `powershell` package from Microsoft's feed.
+
+Windows-only execution policy fix:
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
@@ -182,13 +167,13 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 
 ## Verify all tools in one pass
 
-Run the standalone checker script from the repo root:
+From the repo root:
 
 ```powershell
-.\scripts\Verify-Prerequisites.ps1
+pwsh ./scripts/Verify-Prerequisites.ps1
 ```
 
-All lines should show `PASS` and a summary line should show `0 failed`. Fix any that don't before opening any module.
+All lines should show `PASS` and the summary should show `0 failed`. Fix any that don't before opening any module.
 
 ---
 
